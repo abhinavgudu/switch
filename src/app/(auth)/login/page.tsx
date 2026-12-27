@@ -27,7 +27,7 @@ function friendlyError(message: string): string {
   return SUPA_ERROR_MAP[message] || message;
 }
 
-export default function LoginPage() {
+function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = React.useState(false);
@@ -38,6 +38,7 @@ export default function LoginPage() {
 
   const urlError = searchParams.get("error");
   const urlMessage = searchParams.get("message");
+  const nextParam = searchParams.get("next");
 
   const {
     register,
@@ -47,7 +48,6 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  // Check if already authenticated on mount
   React.useEffect(() => {
     const checkSession = async () => {
       try {
@@ -73,17 +73,12 @@ export default function LoginPage() {
     }
   }, [isAuthenticated, router]);
 
-  const showErrorToast = () => {
+  React.useEffect(() => {
+    if (!checkedSession) return;
     if (urlError) {
       toast.error(friendlyError(urlError));
     } else if (urlMessage) {
       toast.error(decodeURIComponent(urlMessage));
-    }
-  };
-
-  React.useEffect(() => {
-    if (checkedSession && (urlError || urlMessage)) {
-      showErrorToast();
     }
   }, [checkedSession, urlError, urlMessage]);
 
@@ -94,9 +89,6 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithPassword({
         email: values.email,
         password: values.password,
-        options: {
-          // rememberMe is handled by Supabase client persistSession: true
-        },
       });
 
       if (error) {
@@ -105,10 +97,10 @@ export default function LoginPage() {
       }
 
       toast.success("Welcome back!");
-      const params = new URLSearchParams(window.location.search);
-      const next = params.get("next");
       const safeNext =
-        next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+        nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+          ? nextParam
+          : "/dashboard";
       router.replace(safeNext);
       router.refresh();
     } catch (err) {
@@ -120,8 +112,8 @@ export default function LoginPage() {
 
   if (!checkedSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)]">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full border-[var(--border)] bg-[var(--surface)] p-1">
+      <div className="flex py-12 items-center justify-center">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] p-1">
           <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
         </div>
       </div>
@@ -129,100 +121,112 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-6">
-        <div className="text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400 mx-auto mb-4">
-            <Mail className="h-5 w-5" />
-          </div>
-          <h2 className="text-2xl font-bold text-[var(--fg)]">Welcome back</h2>
-          <p className="mt-2 text-sm text-[var(--fg-muted)]">
-            Sign in to continue your preparation journey
-          </p>
+    <div className="space-y-6">
+      <div className="text-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400 mx-auto mb-3">
+          <Mail className="h-5 w-5" />
         </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email address</Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-3 h-4 w-4 text-[var(--fg-muted)]" />
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@domain.com"
-                className="pl-10"
-                {...register("email")}
-              />
-            </div>
-            {errors.email && (
-              <p className="text-xs text-rose-400 flex items-center gap-1">
-                <AlertCircle className="h-3 w-3" /> {errors.email.message}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
-              <Link
-                href="/forgot-password"
-                className="text-xs text-indigo-400 hover:text-indigo-300"
-              >
-                Forgot password?
-              </Link>
-            </div>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 h-4 w-4 text-[var(--fg-muted)]" />
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete={rememberMe ? "current-password" : "new-password"}
-                placeholder="••••••••"
-                className="pl-10 pr-10"
-                {...register("password")}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-            {errors.password && (
-              <p className="text-xs text-rose-400 flex items-center gap-1">
-                <AlertCircle className="h-3 w-3" /> {errors.password.message}
-              </p>
-            )}
-          </div>
-
-          <div className="flex items-center space-x-3">
-            <Checkbox
-              id="rememberMe"
-              checked={rememberMe}
-              onCheckedChange={(checked) => setRememberMe(checked === true)}
-              className="text-indigo-500"
-            />
-            <Label htmlFor="rememberMe" className="text-sm text-[var(--fg-muted)] cursor-pointer select-none">
-              Remember me
-            </Label>
-          </div>
-
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            {loading ? "Signing in..." : "Sign in"}
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-xs text-[var(--fg-muted)]">
-          Don&apos;t have an account?{" "}
-          <Link href="/signup" className="font-medium text-indigo-400 hover:text-indigo-300">
-            Create account
-          </Link>
+        <h1 className="text-xl font-bold text-[var(--fg)]">Welcome back</h1>
+        <p className="mt-1 text-xs text-[var(--fg-muted)]">
+          Sign in to continue your preparation journey
         </p>
       </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email address</Label>
+          <div className="relative">
+            <Mail className="absolute left-3 top-2.5 h-4 w-4 text-[var(--fg-muted)]" />
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@domain.com"
+              className="pl-10"
+              {...register("email")}
+            />
+          </div>
+          {errors.email && (
+            <p className="text-xs text-rose-400 flex items-center gap-1">
+              <AlertCircle className="h-3 w-3" /> {errors.email.message}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Password</Label>
+            <Link
+              href="/forgot-password"
+              className="text-xs text-indigo-400 hover:text-indigo-300"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <div className="relative">
+            <Lock className="absolute left-3 top-2.5 h-4 w-4 text-[var(--fg-muted)]" />
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={rememberMe ? "current-password" : "new-password"}
+              placeholder="••••••••"
+              className="pl-10 pr-10"
+              {...register("password")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-2.5 text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {errors.password && (
+            <p className="text-xs text-rose-400 flex items-center gap-1">
+              <AlertCircle className="h-3 w-3" /> {errors.password.message}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center space-x-2.5">
+          <Checkbox
+            id="rememberMe"
+            checked={rememberMe}
+            onCheckedChange={(checked) => setRememberMe(checked === true)}
+            className="text-indigo-500"
+          />
+          <Label htmlFor="rememberMe" className="text-xs text-[var(--fg-muted)] cursor-pointer select-none">
+            Remember me
+          </Label>
+        </div>
+
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {loading ? "Signing in..." : "Sign in"}
+        </Button>
+      </form>
+
+      <p className="text-center text-xs text-[var(--fg-muted)]">
+        Don&apos;t have an account?{" "}
+        <Link href="/signup" className="font-medium text-indigo-400 hover:text-indigo-300">
+          Create account
+        </Link>
+      </p>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="flex py-12 items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-indigo-400" />
+        </div>
+      }
+    >
+      <LoginFormContent />
+    </React.Suspense>
   );
 }
