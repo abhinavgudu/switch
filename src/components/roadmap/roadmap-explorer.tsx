@@ -30,6 +30,7 @@ import {
 import { Badge, difficultyBadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { VerticalRoadmapFlow } from "@/components/roadmap/vertical-roadmap-flow";
 import { formatMinutes } from "@/lib/utils";
 import type {
   RoadmapPhase,
@@ -847,7 +848,7 @@ export function RoadmapExplorer({
                     : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
                 }`}
               >
-                <Target className="h-3.5 w-3.5" /> Step-by-Step
+                <Target className="h-3.5 w-3.5" /> Visual Roadmap
               </button>
               <button
                 type="button"
@@ -991,121 +992,22 @@ export function RoadmapExplorer({
             );
           }
 
-          let lastPhaseId = "";
-          let lastWeekId = "";
-
           return (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-                <div>
-                  <h2 className="text-base font-bold text-[var(--fg)]">
-                    Recommended Study Sequence (Step 1 → Step {orderedSteps.length})
-                  </h2>
-                  <p className="text-xs text-[var(--fg-muted)]">
-                    Follow the numbered path top to bottom — each step builds directly on the previous one.
-                  </p>
-                </div>
-                {firstPendingStepId && (
-                  <Button asChild size="sm">
-                    <Link href={`/roadmap/${firstPendingStepId}`}>
-                      Jump to Step {String(stepNumberMap.get(firstPendingStepId) ?? 1).padStart(2, "0")}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </Button>
-                )}
-              </div>
-
-              <div className="relative space-y-4">
-                {steps.map((topic, idx) => {
-                  const subj = subjectMap.get(topic.subject_id);
-                  const phase = subj ? phaseMap.get(subj.phase_id) : undefined;
-                  const week = topic.week_id ? weekMap.get(topic.week_id) : undefined;
-                  const theme = getTheme(phase?.phase_number ?? 1);
-                  const stepNo = stepNumberMap.get(topic.id) ?? idx + 1;
-                  const prog = progressMap.get(topic.id);
-                  const st: TopicStatus = prog?.status ?? "not_started";
-                  const isDone = st === "learned" || st === "mastered";
-                  const isCurrent = topic.id === firstPendingStepId;
-
-                  const showPhaseBanner = phase && phase.id !== lastPhaseId;
-                  const showWeekBanner = week && week.id !== lastWeekId;
-                  if (phase) lastPhaseId = phase.id;
-                  if (week) lastWeekId = week.id;
-
-                  return (
-                    <React.Fragment key={topic.id}>
-                      {showPhaseBanner && phase && (
-                        <div className={`${idx > 0 ? "pt-4" : ""}`}>
-                          <div
-                            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border ${theme.border} ${theme.softBg} px-4 py-2.5`}
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <span
-                                className={`rounded-lg px-2.5 py-1 text-xs font-bold text-white bg-gradient-to-r ${theme.gradient}`}
-                              >
-                                PHASE {phase.phase_number}
-                              </span>
-                              <span className="text-sm font-bold text-[var(--fg)]">
-                                {phase.title}
-                              </span>
-                            </div>
-                            <span className="text-[11px] font-medium text-[var(--fg-muted)]">
-                              Weeks {phase.start_week}–{phase.end_week} · {phase.estimated_hours}h
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      {showWeekBanner && week && (
-                        <div className="pl-12 sm:pl-14 flex flex-wrap items-center gap-2 pt-1">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
-                            Week {week.week_number}: {week.title}
-                          </span>
-                          {week.week_number === currentWeek && (
-                            <Badge variant="success" className="text-[10px]">
-                              Current Week
-                            </Badge>
-                          )}
-                        </div>
-                      )}
-
-                      <div className="relative flex gap-3 sm:gap-4">
-                        {/* Vertical connector line */}
-                        {idx < steps.length - 1 && (
-                          <div
-                            className={`absolute left-[17px] top-10 -bottom-4 w-0.5 sm:left-[19px] ${
-                              isDone ? "bg-emerald-500/60" : "bg-[var(--border)]"
-                            }`}
-                          />
-                        )}
-
-                        {/* Step number circle */}
-                        <div className="relative z-10 flex shrink-0 flex-col items-center pt-3">
-                          <div
-                            className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border-2 text-xs font-bold transition-all ${
-                              isDone
-                                ? "border-emerald-400 bg-emerald-500/20 text-emerald-300"
-                                : isCurrent
-                                  ? `border-indigo-400 bg-gradient-to-br ${theme.gradient} text-white shadow-lg ring-4 ring-indigo-500/20`
-                                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)]"
-                            }`}
-                          >
-                            {isDone ? (
-                              <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                            ) : (
-                              String(stepNo).padStart(2, "0")
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Topic card */}
-                        <div className="min-w-0 flex-1">{renderTopicCard(topic, theme)}</div>
-                      </div>
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </div>
+            <VerticalRoadmapFlow
+              steps={steps}
+              totalStepsCount={orderedSteps.length}
+              stepNumberMap={stepNumberMap}
+              firstPendingStepId={firstPendingStepId}
+              currentWeek={currentWeek}
+              phaseMap={phaseMap}
+              weekMap={weekMap}
+              subjectMap={subjectMap}
+              techMap={techMap}
+              progressMap={progressMap}
+              subtopicsByTopic={subtopicsByTopic}
+              completedSubSet={completedSubSet}
+              getTheme={getTheme}
+            />
           );
         })()
       ) : viewMode === "grid" ? (
