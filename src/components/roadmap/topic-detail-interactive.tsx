@@ -109,8 +109,8 @@ export function TopicDetailInteractive({
   return (
     <div className="space-y-6">
       <Card>
-        <CardContent className="p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-2 flex-1">
+        <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={statusBadgeVariant(status)}>{status.replace("_", " ")}</Badge>
               <span className="text-xs text-[var(--fg-muted)]">
@@ -122,7 +122,7 @@ export function TopicDetailInteractive({
               Mastery combines checklist completion (40%), confidence (25%), and test accuracy (35%). Clicking checkboxes alone never marks a topic as Mastered.
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={queueRevision}>
+          <Button variant="outline" size="sm" onClick={queueRevision} className="w-full shrink-0 sm:w-auto">
             <Repeat className="h-4 w-4" /> Queue Revision
           </Button>
         </CardContent>
@@ -150,13 +150,13 @@ export function TopicDetailInteractive({
                         : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-indigo-500/40 hover:text-[var(--fg)]"
                     }`}
                   >
-                    <span className="flex items-center gap-2.5">
+                    <span className="flex min-w-0 items-center gap-2.5">
                       {done ? (
                         <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                       ) : (
                         <Circle className="h-4 w-4 text-[var(--fg-subtle)] shrink-0" />
                       )}
-                      <span className={done ? "line-through opacity-85" : ""}>{st.title}</span>
+                      <span className={`break-words ${done ? "line-through opacity-85" : ""}`}>{st.title}</span>
                     </span>
                     <span className="text-xs text-[var(--fg-subtle)] shrink-0">
                       {st.estimated_minutes}m
@@ -209,7 +209,7 @@ export function TopicDetailInteractive({
             placeholder="Write your own summary, edge cases, or interview talking points..."
           />
 
-          <Button onClick={saveAssessment} disabled={saving}>
+          <Button onClick={saveAssessment} disabled={saving} className="w-full sm:w-auto">
             <Save className="h-4 w-4" />
             {saving ? "Saving..." : "Save Confidence & Notes"}
           </Button>

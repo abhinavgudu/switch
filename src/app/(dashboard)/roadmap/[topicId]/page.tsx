@@ -46,8 +46,8 @@ async function TopicDetailContent({ topicId }: { topicId: string }) {
     .filter((id) => subSet.has(id));
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="w-full min-w-0 space-y-6">
+      <div className="min-w-0">
         <Link
           href="/roadmap"
           className="mb-3 inline-flex items-center gap-1.5 text-xs text-[var(--fg-muted)] hover:text-indigo-300"
@@ -60,12 +60,16 @@ async function TopicDetailContent({ topicId }: { topicId: string }) {
           <Badge variant="sky">Priority: {t.priority}</Badge>
           <Badge variant="violet">Content: {t.content_status}</Badge>
         </div>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--fg)]">{t.title}</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-muted)]">{t.overview}</p>
+        <h1 className="mt-2 break-words text-xl font-bold tracking-tight text-[var(--fg)] sm:text-2xl">
+          {t.title}
+        </h1>
+        <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--fg-muted)]">
+          {t.overview}
+        </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <TopicDetailInteractive
             topicId={t.id}
             topicTitle={t.title}
@@ -82,7 +86,7 @@ async function TopicDetailContent({ topicId }: { topicId: string }) {
               <CardHeader>
                 <CardTitle>Core Explanation</CardTitle>
               </CardHeader>
-              <CardContent className="text-sm leading-relaxed text-[var(--fg-muted)]">
+              <CardContent className="break-words text-sm leading-relaxed text-[var(--fg-muted)]">
                 {t.detailed_explanation}
               </CardContent>
             </Card>
@@ -92,12 +96,12 @@ async function TopicDetailContent({ topicId }: { topicId: string }) {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Code2 className="h-4 w-4 text-indigo-400" />
+                  <Code2 className="h-4 w-4 shrink-0 text-indigo-400" />
                   Code Example ({t.code_language || "code"})
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <pre className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-4 font-mono text-xs text-slate-200">
+                <pre className="max-w-full overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs text-slate-200 sm:p-4">
                   <code>{t.code_example}</code>
                 </pre>
               </CardContent>
@@ -105,7 +109,7 @@ async function TopicDetailContent({ topicId }: { topicId: string }) {
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {t.learning_objectives.length > 0 && (
             <Card>
               <CardHeader>
